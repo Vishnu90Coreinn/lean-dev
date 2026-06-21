@@ -1,158 +1,343 @@
 # lean-dev ⚡
 
-**Talk less. Code better.**
+## Engineering discipline for AI coding assistants
 
-A Claude skill that combines two things great engineers do naturally — communicate with precision and resist over-engineering.
+lean-dev is an open-source Claude skill that teaches coding assistants to behave more like experienced engineers.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Instead of immediately generating code, lean-dev encourages AI to:
 
----
+✓ Ask before assuming
+✓ Prefer simple solutions
+✓ Make surgical changes
+✓ Define success before coding
+✓ Communicate with dramatically fewer tokens
 
-## The Problem
-
-AI coding assistants are verbose and over-eager. Ask a simple question, get five paragraphs. Ask for a refactor, get a nine-section architecture overhaul nobody asked for. Ask to add error handling, get three nested try/catch blocks for things that can't happen.
-
-Andrej Karpathy put it well:
-> *"The models make wrong assumptions on your behalf and just run along with them without checking. They really like to overcomplicate code and APIs, bloat abstractions, implement a bloated construction over 1000 lines when 100 would do."*
-
-lean-dev fixes both problems in one skill.
+**Same intelligence. Better engineering behavior.**
 
 ---
 
-## Before / After
+## Why lean-dev?
 
-### Communication
+Modern AI coding assistants are incredibly capable.
 
-❌ **Normal Claude**
-> "Sure! I'd be happy to help you with that. The issue you're experiencing is most likely caused by the fact that your `options` object is being recreated on every render cycle. When you pass an inline object as a prop, React's shallow comparison sees it as a different object every time, which can trigger unnecessary re-renders. I would recommend using `useMemo` to memoize the object and keep its reference stable across renders."
+They're also prone to a few predictable behaviors:
 
-✅ **lean-dev**
-> "New object ref each render. Inline `options` = new ref = child re-renders. Wrap in `useMemo`."
+* Making assumptions instead of asking questions
+* Over-engineering simple solutions
+* Rewriting entire files for small changes
+* Producing long explanations when a few lines would do
+* Implementing before defining success criteria
 
-Same fix. ~80% fewer words.
+Andrej Karpathy summarized it well:
+
+> "The models make wrong assumptions on your behalf and just run along with them without checking. They really like to overcomplicate code and APIs, bloat abstractions, implement a bloated construction over 1000 lines when 100 would do."
+
+lean-dev exists to counter those tendencies.
 
 ---
 
-### Coding: The Vague Refactor Test
+# Quick Example
 
-This is where lean-dev really earns its keep.
+### Prompt
 
-**Prompt:** *"I want to refactor my auth module to be more scalable and flexible for the future."*
-
-❌ **Normal Claude** → dives straight into a 9-section architecture plan: strategy patterns, layered architecture, event emitters, abstract interfaces, a full file structure, TypeScript types, and a "quick wins" list. Zero questions asked.
-
-✅ **lean-dev** → stops and asks:
-```
-Need more info before touching auth module.
-
-Key questions:
-1. What's current stack? (language, framework, auth lib)
-2. What's broken or painful NOW?
-3. What "scalable/flexible" means to you? Name concrete future needs.
-4. Current structure — monolith, microservices, shared lib?
-5. Tests exist? Coverage?
-
-Wrong guess = wasted work or over-engineered mess.
+```text
+Refactor my auth module to be more scalable.
 ```
 
-**Same intelligence. Completely different discipline.**
+### Typical AI Response
+
+* Generates new abstractions
+* Suggests strategy patterns
+* Creates interfaces
+* Reorganizes folder structure
+* Produces hundreds of lines of code
+
+### lean-dev Response
+
+```text
+Need more information first.
+
+1. What's painful about the current auth module?
+2. What's the current stack?
+3. What future requirements are expected?
+4. What constraints cannot change?
+5. Do tests already exist?
+
+Wrong assumptions = wasted work.
+```
+
+Same intelligence.
+
+Different discipline.
 
 ---
 
-### Coding: The Error Handling Test
+# What lean-dev changes
 
-**Prompt:** *"Add error handling to this function"* (a simple `fetch` wrapper)
+| Principle             | Benefit                     |
+| --------------------- | --------------------------- |
+| Lean Communication    | Fewer words, same meaning   |
+| Think Before Coding   | Reduces wrong assumptions   |
+| Simplicity First      | Prevents over-engineering   |
+| Surgical Changes      | Produces smaller diffs      |
+| Goal-Driven Execution | Creates measurable outcomes |
 
-❌ **Normal Claude** → adds network error try/catch, HTTP status check, JSON parse error try/catch, a usage example at the call site, and an explanation of all three. ~40 lines total.
+---
 
-✅ **lean-dev** → surgical fix, 4 lines:
-```js
+# Before / After
+
+## Lean Communication
+
+### ❌ Typical AI
+
+> "Sure! I'd be happy to help you with that. The issue you're experiencing is most likely caused by the fact that your options object is being recreated on every render cycle. When you pass an inline object as a prop, React's shallow comparison sees it as a different object every time, which can trigger unnecessary re-renders. I would recommend using useMemo to memoize the object and keep its reference stable across renders."
+
+### ✅ lean-dev
+
+> "New object ref each render. Inline options = new ref = child re-renders. Wrap in useMemo."
+
+Same fix.
+
+~80% fewer words.
+
+---
+
+## Think Before Coding
+
+### Prompt
+
+```text
+Refactor my auth module to be more scalable.
+```
+
+### ❌ Typical AI
+
+Immediately proposes:
+
+* Strategy pattern
+* Interfaces
+* Event emitters
+* Layered architecture
+* File reorganization
+
+Without understanding the problem.
+
+### ✅ lean-dev
+
+```text
+Need more information first.
+
+1. Current stack?
+2. What's broken today?
+3. What future requirements exist?
+4. Current architecture?
+5. Test coverage?
+```
+
+Questions before assumptions.
+
+---
+
+## Surgical Changes
+
+### Prompt
+
+```text
+Add error handling to this fetch wrapper.
+```
+
+### ❌ Typical AI
+
+* Network error handling
+* JSON parse handling
+* Usage examples
+* Multiple try/catch blocks
+* Long explanation
+
+~40 lines added.
+
+### ✅ lean-dev
+
+```javascript
 async function fetchUser(id) {
   const res = await fetch('/api/users/' + id);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  if (!res.ok)
+    throw new Error(`HTTP ${res.status}`);
+
   return res.json();
 }
 ```
-*Check `res.ok` before parsing. Non-2xx responses don't throw by default — `fetch` only rejects on network failure.*
+
+Smallest meaningful change.
 
 ---
 
-## The Two Layers
+# How lean-dev works
 
-### Layer 1: Terse Communication (Caveman Mode)
+lean-dev combines two complementary layers.
 
-Drops articles, filler words, pleasantries, and hedging. Fragments OK. Short synonyms. Technical terms stay exact. Code blocks untouched.
+## Layer 1 — Lean Communication
 
-| Level | What it does |
-|-------|-------------|
-| `/lean lite` | Drop filler and hedging. Keep full sentences. Professional but tight. |
-| `/lean full` | Drop articles, fragments OK, short synonyms. **(default)** |
-| `/lean ultra` | Abbreviate (DB/auth/fn/req/res), arrows for causality (X → Y) |
+Reduce verbosity without losing meaning.
 
-### Layer 2: Karpathy Coding Principles
+Code remains untouched.
 
-Four rules derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls:
+Technical accuracy remains intact.
 
-| Principle | What it prevents |
-|-----------|-----------------|
-| **Think Before Coding** | Silent wrong assumptions, guessing when it should ask |
-| **Simplicity First** | Over-engineering, speculative abstractions, feature bloat |
-| **Surgical Changes** | Drive-by refactoring, touching code that wasn't asked about |
-| **Goal-Driven Execution** | Vague "make it work" loops, no verifiable success criteria |
+### Modes
+
+| Mode          | Description                          |
+| ------------- | ------------------------------------ |
+| `/lean lite`  | Professional and concise             |
+| `/lean full`  | Aggressively concise (default)       |
+| `/lean ultra` | Telegraphic style with abbreviations |
 
 ---
 
-## Install
+## Layer 2 — Engineering Principles
 
-### Claude (Cowork / Claude Desktop)
+### Think Before Coding
 
-1. Download [`lean-dev.skill`](lean-dev.skill)
-2. Open Claude → **Settings → Capabilities → Install skill**
-3. Drop in the file
+Ask clarifying questions when requirements are unclear.
 
-### Claude Code (CLI)
+Avoid guessing.
 
-Copy the skill file into your global Claude skills directory:
+---
+
+### Simplicity First
+
+Prefer the simplest solution that satisfies the requirement.
+
+Avoid speculative abstractions.
+
+---
+
+### Surgical Changes
+
+Touch only what is necessary.
+
+Avoid drive-by refactors.
+
+---
+
+### Goal-Driven Execution
+
+Define success criteria before implementation.
+
+Verify outcomes before completion.
+
+---
+
+# Best For
+
+* Claude Code users
+* Claude Desktop users
+* Cursor users
+* ChatGPT coding workflows
+* GitHub Copilot users
+* Developers tired of AI over-engineering
+* Teams reviewing AI-generated code
+
+---
+
+# Installation
+
+## Claude Desktop
+
+1. Download `lean-dev.skill`
+2. Open Claude
+3. Settings → Capabilities → Install Skill
+4. Select the file
+
+---
+
+## Claude Code
 
 ```bash
 mkdir -p ~/.claude/skills/lean-dev
+
 curl -o ~/.claude/skills/lean-dev/SKILL.md \
-  https://raw.githubusercontent.com/YOUR_USERNAME/lean-dev/main/skills/lean-dev/SKILL.md
+https://raw.githubusercontent.com/Vishnu90Coreinn/lean-dev/main/skills/lean-dev/SKILL.md
 ```
 
 ---
 
-## Usage
+# Usage
 
-**Trigger:** say `lean mode`, `be concise`, `/lean`, or just start a coding session — the skill auto-triggers when you're doing code work.
+## Enable
 
-**Switch levels:**
-```
-/lean lite    # professional tight
-/lean full    # caveman (default)
-/lean ultra   # telegraphic
+```text
+lean mode
 ```
 
-**Turn off:**
+or
+
+```text
+be concise
 ```
+
+or
+
+```text
+/lean
+```
+
+---
+
+## Modes
+
+```text
+/lean lite
+/lean full
+/lean ultra
+```
+
+---
+
+## Disable
+
+```text
 normal mode
+```
+
+or
+
+```text
 stop lean
 ```
 
 ---
 
-## Why Both Together?
+# Why combine communication and coding discipline?
 
-Caveman alone makes Claude's *words* shorter.
-Karpathy alone makes Claude's *code* smaller.
-Together, they make Claude behave like a senior engineer who's been on a team too long to waste words or ship bloat.
+Most prompt systems focus on either:
+
+* Better communication
+* Better code generation
+
+lean-dev combines both.
+
+It teaches AI to:
+
+* Think before coding
+* Write less
+* Change less
+* Assume less
+* Verify more
+
+The result is an assistant that behaves more like an experienced engineer and less like an eager intern.
 
 ---
 
-## License
+# License
 
-MIT — use it, fork it, improve it.
+MIT
+
+Use it, modify it, fork it, improve it.
 
 ---
 
-*Built with [Claude](https://claude.ai) · Inspired by [caveman](https://github.com/JuliusBrussee/caveman) and [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876)*
+Built by Vishnu Raj
+
+Inspired by Julius Brussee's Caveman and Andrej Karpathy's observations on LLM coding behavior.
